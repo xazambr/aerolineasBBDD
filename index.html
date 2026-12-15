@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroOps — Portal de Vuelos & Gestión</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Barra de Navegación -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-sky-500 text-slate-950 p-2 rounded-lg font-bold text-lg flex items-center justify-center">
+          <i class="fa-solid fa-plane-departure"></i>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight">Aero<span class="text-sky-400">Ops</span></span>
+        </div>
+      </div>
+
+      <!-- Indicador de Conexión API + Botones -->
+      <div class="flex items-center gap-3">
+        <div id="api-status-badge" class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="api-status-text" class="text-slate-300 font-medium">Verificando API...</span>
+        </div>
+
+        <button onclick="sincronizarConBackend()" title="Sincronizar con Backend"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+
+        <button onclick="abrirModalPruebas()"
+          class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-flask"></i>
+          <span>Pruebas SQL</span>
+        </button>
+
+        <button onclick="reiniciarBaseDatosLocal()"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 transition">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas de Navegación -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1">
+        <button data-tab="vuelos" class="tab-btn tab-active px-4 py-3 text-sm flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-ticket"></i> Buscador & Reservas
+        </button>
+        <button data-tab="checkin" class="tab-btn px-4 py-3 text-sm text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-suitcase-rolling"></i> Check-In & Equipaje
+        </button>
+        <button data-tab="operaciones" class="tab-btn px-4 py-3 text-sm text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-tower-control"></i> Operaciones, Flota & Tripulación
+        </button>
+        <button data-tab="auditoria" class="tab-btn px-4 py-3 text-sm text-slate-300 hover:text-white flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-terminal"></i> Auditoría
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Contenedor de Notificaciones (Toasts Oracle / API) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full pointer-events-none"></div>
+
+  <!-- Contenido Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- ==================== PESTAÑA 1: BUSCADOR & RESERVAS ==================== -->
+    <section id="tab-vuelos" class="tab-content space-y-6">
+      <div class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Reserva tu próximo destino</h1>
+        </div>
+        <i class="fa-solid fa-plane text-white/5 text-9xl absolute -right-6 -bottom-6 rotate-12"></i>
+      </div>
+
+      <!-- Listado de Vuelos -->
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-calendar-days text-sky-600"></i> Vuelos Disponibles
+        </h2>
+        <button onclick="abrirModalNuevoVuelo()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> Programar Nuevo Vuelo
+        </button>
+      </div>
+
+      <div id="lista-vuelos-cards" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+      <!-- Tabla de Reservas Emitidas -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm"><span class="mono text-sky-700">RESERVAS</span></h3>          </div>
+          <button onclick="abrirModalNuevoPasajero()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-medium transition">
+            <i class="fa-solid fa-user-plus mr-1"></i> Registrar Pasajero
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">PNR</th>
+                <th class="py-3 px-4">Vuelo</th>
+                <th class="py-3 px-4">Pasajero</th>
+                <th class="py-3 px-4">Fidelidad</th>
+                <th class="py-3 px-4">Asiento</th>
+                <th class="py-3 px-4">Precio</th>
+                <th class="py-3 px-4">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-reservas-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: CHECK-IN & EQUIPAJE ==================== -->
+    <section id="tab-checkin" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Panel de Ejecución de Package Check-In -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center gap-2 text-sky-700 font-bold text-sm">
+          </div>
+          <h2 class="text-lg font-bold text-slate-800">Procesar Check-In</h2>
+
+          <form id="form-checkin" class="space-y-3 pt-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Seleccionar Reserva</label>
+              <select id="checkin-reserva-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmar Pasajero (ID)</label>
+              <select id="checkin-pasajero-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></select>
+            </div>
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-sm">
+              <i class="fa-solid fa-check-circle mr-1"></i> Ejecutar check-in
+            </button>
+          </form>
+        </div>
+
+        <!-- Gestión de Equipajes -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm"><span class="mono text-sky-700">EQUIPAJES</span></h3>
+              <p class="text-xs text-slate-500">Trazabilidad de maletas por reserva (<span class="mono">CHECK_IN, CLASIFICACION, EN_BODEGA, ENTREGADO</span>)</p>
+            </div>
+            <button onclick="abrirModalNuevoEquipaje()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+              <i class="fa-solid fa-tag mr-1"></i> Registrar Etiqueta
+            </button>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                  <th class="py-3 px-4">Etiqueta</th>
+                  <th class="py-3 px-4">PNR / Pasajero</th>
+                  <th class="py-3 px-4">Peso (kg)</th>
+                  <th class="py-3 px-4">Ubicación</th>
+                  <th class="py-3 px-4">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-equipajes-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: OPERACIONES, FLOTA & TRIPULACIÓN ==================== -->
+    <section id="tab-operaciones" class="tab-content hidden space-y-6">
+      <!-- Control de Estado de Vuelos -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-slate-800 text-sm">Control de Vuelos & Auditoría Automática</h3>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">Vuelo</th>
+                <th class="py-3 px-4">Ruta</th>
+                <th class="py-3 px-4">Aeronave</th>
+                <th class="py-3 px-4">Salida</th>
+                <th class="py-3 px-4">Estado Actual</th>
+                <th class="py-3 px-4">Cambiar Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-operaciones-vuelos" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Asignación de Tripulación y Flota -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Asignación de Tripulación -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base mt-1">Asignar Tripulación a Vuelo</h3>
+            </div>
+          </div>
+
+          <form id="form-asignacion" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Vuelo</label>
+              <select id="asig-vuelo-select" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tripulante</label>
+              <select id="asig-tripulante-select" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Rol en Vuelo</label>
+              <input type="text" id="asig-rol-input" value="Jefe de Cabina" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
+            </div>
+            <div class="sm:col-span-3">
+              <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition">
+                <i class="fa-solid fa-id-card-clip mr-1"></i> Asignar Tripulante
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase">
+                  <th class="py-2 px-3">Tripulante</th>
+                  <th class="py-2 px-3">Cargo</th>
+                  <th class="py-2 px-3">Venc. Licencia</th>
+                  <th class="py-2 px-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-tripulacion-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Flota de Aviones -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base mt-1">Estado de la Flota</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase">
+                  <th class="py-2 px-3">Matrícula</th>
+                  <th class="py-2 px-3">Modelo</th>
+                  <th class="py-2 px-3">Capacidad</th>
+                  <th class="py-2 px-3">Horas / Ciclos</th>
+                  <th class="py-2 px-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-aviones-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="pt-2">
+            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">Tripulación Asignada Actualmente</h4>
+            <div id="lista-asignaciones-activas" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: AUDITORÍA & BLOQUE ANÓNIMO PL/SQL ==================== -->
+    <section id="tab-auditoria" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Tabla Auditoría -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+            <p class="text-xs text-slate-500">Registros generados automáticamente</p>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase">
+                  <th class="py-2.5 px-3">ID</th>
+                  <th class="py-2.5 px-3">Vuelo</th>
+                  <th class="py-2.5 px-3">Acción</th>
+                  <th class="py-2.5 px-3">Detalle</th>
+                  <th class="py-2.5 px-3">Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-auditoria-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALES ==================== -->
+  <!-- Modal: Reservar Vuelo -->
+  <div id="modal-reserva" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-800">Emitir Reserva de Vuelo</h3>
+        <button onclick="cerrarModal('modal-reserva')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nueva-reserva" class="space-y-3">
+        <input type="hidden" id="res-id-vuelo" />
+        <div class="bg-sky-50 border border-sky-200 rounded-lg p-3 text-xs text-sky-900" id="res-vuelo-info"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código PNR</label>
+            <input type="text" id="res-codigo" required maxlength="8" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Asiento (ej. 1C)</label>
+            <input type="text" id="res-asiento" required maxlength="5" placeholder="1C" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pasajero</label>
+          <select id="res-pasajero-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Precio Billete (USD)</label>
+            <input type="number" id="res-precio" value="850" min="1" step="0.01" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Estado Inicial</label>
+            <select id="res-estado" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="PAGADO">PAGADO</option>
+              <option value="RESERVADO_TEMP">RESERVADO_TEMP</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Confirmar e Insertar en Tabla RESERVAS
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo Vuelo -->
+  <div id="modal-vuelo" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-800">Programar Nuevo Vuelo</h3>
+        <button onclick="cerrarModal('modal-vuelo')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nuevo-vuelo" class="space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código</label>
+            <input type="text" id="vuelo-codigo" value="LA700" required maxlength="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Origen</label>
+            <input type="text" id="vuelo-origen" value="SCL" required maxlength="3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Destino</label>
+            <input type="text" id="vuelo-destino" value="MAD" required maxlength="3" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Aeronave Asignada</label>
+          <select id="vuelo-avion-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Salida</label>
+            <input type="datetime-local" id="vuelo-salida" value="2026-11-20T10:00" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Llegada</label>
+            <input type="datetime-local" id="vuelo-llegada" value="2026-11-20T22:30" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Guardar Vuelo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo Pasajero -->
+  <div id="modal-pasajero" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-800">Registrar Nuevo Pasajero</h3>
+        <button onclick="cerrarModal('modal-pasajero')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nuevo-pasajero" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pasaporte / DNI</label>
+            <input type="text" id="pas-dni" placeholder="PAS-123456" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fidelidad</label>
+            <select id="pas-fidelidad" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="STANDARD">STANDARD</option>
+              <option value="SILVER">SILVER</option>
+              <option value="GOLD">GOLD</option>
+              <option value="PLATINUM">PLATINUM</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <input type="text" id="pas-nombre" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Apellido</label>
+            <input type="text" id="pas-apellido" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <input type="email" id="pas-email" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Registrar Pasajero
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo Equipaje -->
+  <div id="modal-equipaje" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-800">Registrar Equipaje</h3>
+        <button onclick="cerrarModal('modal-equipaje')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nuevo-equipaje" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Reserva Asociada</label>
+          <select id="eq-reserva-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Código Etiqueta</label>
+            <input type="text" id="eq-etiqueta" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Peso (kg)</label>
+            <input type="number" id="eq-peso" value="19.5" step="0.1" min="0.1" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Emitir Etiqueta de Equipaje
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Suite de Pruebas SQL -->
+  <div id="modal-pruebas" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="font-bold text-slate-800">Suite de Pruebas PL/SQL</h3>
+          <p class="text-xs text-slate-500">Ejecuta los casos de <span class="mono">script_prueba_y_verificacion_triggers_packages.sql</span></p>
+        </div>
+        <button onclick="cerrarModal('modal-pruebas')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <button onclick="ejecutarPruebaSQL(1)" class="w-full text-left p-3 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 transition">
+          <div class="font-bold text-rose-800 text-xs">PRUEBA 1: Exceso de Capacidad (ORA-20001)</div>
+          <div class="text-xs text-rose-700 mt-0.5">Intenta insertar un 3er pasajero (PNR-003) en el vuelo LA500 (capacidad 2).</div>
+        </button>
+        <button onclick="ejecutarPruebaSQL(2)" class="w-full text-left p-3 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/70 transition">
+          <div class="font-bold text-rose-800 text-xs">PRUEBA 2: Licencia Vencida (ORA-20002)</div>
+          <div class="text-xs text-rose-700 mt-0.5">Intenta asignar a Javier Silva (licencia vencida 2026-08-01) al vuelo LA500.</div>
+        </button>
+        <button onclick="ejecutarPruebaSQL(3)" class="w-full text-left p-3 rounded-xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100/70 transition">
+          <div class="font-bold text-sky-800 text-xs">PRUEBA 3: Trigger Auditoría de Vuelo</div>
+          <div class="text-xs text-sky-700 mt-0.5">Actualiza el estado del vuelo LA500 a 'EN_VUELO' y registra en AUDITORIA_VUELOS.</div>
+        </button>
+        <button onclick="ejecutarPruebaSQL(4)" class="w-full text-left p-3 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 transition">
+          <div class="font-bold text-emerald-800 text-xs">PRUEBA 4: Package Check-In (pr_procesar_checkin)</div>
+          <div class="text-xs text-emerald-700 mt-0.5">Procesa el Check-In de la reserva PNR-001 (Andres Gomez) a 'CHECKED_IN'.</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
