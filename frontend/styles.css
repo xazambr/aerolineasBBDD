@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tab-active {
+  border-bottom: 2px solid #38bdf8;
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+/* Animación suave de entrada para notificaciones Toast */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast-enter {
+  animation: slideInRight 0.25s ease-out forwards;
+}
+
+/* Scrollbar personalizada para la consola PL/SQL */
+#consola-dbms-output::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#consola-dbms-output::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+#consola-dbms-output::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+
+#consola-dbms-output::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

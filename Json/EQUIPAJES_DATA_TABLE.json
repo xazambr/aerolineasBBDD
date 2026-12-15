@@ -1,0 +1,5 @@
+{"results":[{"columns":[{"name":"ID_EQUIPAJE","type":"NUMBER"},{"name":"CODIGO_ETIQUETA","type":"VARCHAR2"},{"name":"ID_RESERVA","type":"NUMBER"},{"name":"PESO_KG","type":"NUMBER"},{"name":"ESTADO_UBICACION","type":"VARCHAR2"}],"items":
+[
+{"id_equipaje":1,"codigo_etiqueta":"BAG-LA500-01","id_reserva":1,"peso_kg":21,5,"estado_ubicacion":"EN_BODEGA"}
+,{"id_equipaje":2,"codigo_etiqueta":"BAG-LA500-02","id_reserva":2,"peso_kg":18,2,"estado_ubicacion":"CHECK_IN"}
+]}]}

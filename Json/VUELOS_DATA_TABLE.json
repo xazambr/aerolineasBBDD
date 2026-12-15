@@ -1,0 +1,5 @@
+{"results":[{"columns":[{"name":"ID_VUELO","type":"NUMBER"},{"name":"CODIGO_VUELO","type":"VARCHAR2"},{"name":"ORIGEN","type":"VARCHAR2"},{"name":"DESTINO","type":"VARCHAR2"},{"name":"FECHA_SALIDA","type":"TIMESTAMP"},{"name":"FECHA_LLEGADA","type":"TIMESTAMP"},{"name":"ID_AVION","type":"NUMBER"},{"name":"ESTADO_VUELO","type":"VARCHAR2"}],"items":
+[
+{"id_vuelo":1,"codigo_vuelo":"LA500","origen":"SCL","destino":"MIA","fecha_salida":"10\/10\/26 08:00:00,000000000","fecha_llegada":"10\/10\/26 16:30:00,000000000","id_avion":1,"estado_vuelo":"PROGRAMADO"}
+,{"id_vuelo":2,"codigo_vuelo":"LA600","origen":"SCL","destino":"JFK","fecha_salida":"12\/10\/26 22:00:00,000000000","fecha_llegada":"13\/10\/26 07:15:00,000000000","id_avion":2,"estado_vuelo":"PROGRAMADO"}
+]}]}

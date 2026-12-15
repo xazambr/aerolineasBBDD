@@ -1,0 +1,6 @@
+{"results":[{"columns":[{"name":"ID_TRIPULANTE","type":"NUMBER"},{"name":"NOMBRE","type":"VARCHAR2"},{"name":"APELLIDO","type":"VARCHAR2"},{"name":"CARGO","type":"VARCHAR2"},{"name":"LICENCIA","type":"VARCHAR2"},{"name":"HORAS_VUELO_MES","type":"NUMBER"},{"name":"FECHA_VENC_LICENCIA","type":"DATE"}],"items":
+[
+{"id_tripulante":1,"nombre":"Carlos","apellido":"Mendoza","cargo":"PILOTO","licencia":"LIC-PL-9982","horas_vuelo_mes":45,"fecha_venc_licencia":"31\/12\/27"}
+,{"id_tripulante":2,"nombre":"Elena","apellido":"Rostova","cargo":"COPILOTO","licencia":"LIC-CP-4412","horas_vuelo_mes":60,"fecha_venc_licencia":"15\/06\/28"}
+,{"id_tripulante":3,"nombre":"Javier","apellido":"Silva","cargo":"CABIN_CREW","licencia":"LIC-CC-1021","horas_vuelo_mes":80,"fecha_venc_licencia":"01\/08\/26"}
+]}]}

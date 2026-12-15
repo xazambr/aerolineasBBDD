@@ -1,0 +1,5 @@
+{"results":[{"columns":[{"name":"ID_RESERVA","type":"NUMBER"},{"name":"CODIGO_RESERVA","type":"VARCHAR2"},{"name":"ID_VUELO","type":"NUMBER"},{"name":"ID_PASAJERO","type":"NUMBER"},{"name":"NUMERO_ASIENTO","type":"VARCHAR2"},{"name":"PRECIO_BILLETE","type":"NUMBER"},{"name":"ESTADO_RESERVA","type":"VARCHAR2"},{"name":"FECHA_RESERVA","type":"TIMESTAMP"}],"items":
+[
+{"id_reserva":1,"codigo_reserva":"PNR-001","id_vuelo":1,"id_pasajero":1,"numero_asiento":"1A","precio_billete":850,"estado_reserva":"PAGADO","fecha_reserva":"01\/09\/26 18:17:17,210401000"}
+,{"id_reserva":2,"codigo_reserva":"PNR-002","id_vuelo":1,"id_pasajero":2,"numero_asiento":"1B","precio_billete":850,"estado_reserva":"PAGADO","fecha_reserva":"01\/09\/26 18:17:17,213381000"}
+]}]}

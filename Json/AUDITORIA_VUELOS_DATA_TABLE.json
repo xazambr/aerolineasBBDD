@@ -1,0 +1,3 @@
+{"results":[{"columns":[{"name":"ID_AUDITORIA","type":"NUMBER"},{"name":"ID_VUELO","type":"NUMBER"},{"name":"ACCION","type":"VARCHAR2"},{"name":"USUARIO_ORACLE","type":"VARCHAR2"},{"name":"FECHA_REGISTRO","type":"TIMESTAMP"},{"name":"DETALLE","type":"VARCHAR2"}],"items":
+[
+]}]}

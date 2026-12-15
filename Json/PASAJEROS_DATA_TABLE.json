@@ -1,0 +1,6 @@
+{"results":[{"columns":[{"name":"ID_PASAJERO","type":"NUMBER"},{"name":"PASAPORTE_DNI","type":"VARCHAR2"},{"name":"NOMBRE","type":"VARCHAR2"},{"name":"APELLIDO","type":"VARCHAR2"},{"name":"EMAIL","type":"VARCHAR2"},{"name":"CATEGORIA_FIDELIDAD","type":"VARCHAR2"}],"items":
+[
+{"id_pasajero":1,"pasaporte_dni":"PAS-991283","nombre":"Andres","apellido":"Gomez","email":"andres.gomez@email.com","categoria_fidelidad":"GOLD"}
+,{"id_pasajero":2,"pasaporte_dni":"PAS-445129","nombre":"Maria","apellido":"Fernandez","email":"maria.fernandez@email.com","categoria_fidelidad":"PLATINUM"}
+,{"id_pasajero":3,"pasaporte_dni":"PAS-778210","nombre":"Lucas","apellido":"Torres","email":"lucas.torres@email.com","categoria_fidelidad":"STANDARD"}
+]}]}

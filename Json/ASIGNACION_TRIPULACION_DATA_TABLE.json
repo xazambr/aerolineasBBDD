@@ -1,0 +1,6 @@
+{"results":[{"columns":[{"name":"ID_ASIGNACION","type":"NUMBER"},{"name":"ID_VUELO","type":"NUMBER"},{"name":"ID_TRIPULANTE","type":"NUMBER"},{"name":"ROL_EN_VUELO","type":"VARCHAR2"}],"items":
+[
+{"id_asignacion":1,"id_vuelo":1,"id_tripulante":1,"rol_en_vuelo":"Comandante de Vuelo"}
+,{"id_asignacion":2,"id_vuelo":1,"id_tripulante":2,"rol_en_vuelo":"Primer Oficial"}
+,{"id_asignacion":26,"id_vuelo":2,"id_tripulante":2,"rol_en_vuelo":"Jefe de Cabina"}
+]}]}

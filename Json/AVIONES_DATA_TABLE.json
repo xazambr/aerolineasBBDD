@@ -1,0 +1,6 @@
+{"results":[{"columns":[{"name":"ID_AVION","type":"NUMBER"},{"name":"MATRICULA","type":"VARCHAR2"},{"name":"MODELO","type":"VARCHAR2"},{"name":"CAPACIDAD_PASAJEROS","type":"NUMBER"},{"name":"HORAS_VUELO_TOTALES","type":"NUMBER"},{"name":"CICLOS_MANTENIMIENTO","type":"NUMBER"},{"name":"ESTADO","type":"VARCHAR2"}],"items":
+[
+{"id_avion":1,"matricula":"CC-LAA","modelo":"Airbus A320neo","capacidad_pasajeros":2,"horas_vuelo_totales":1200,"ciclos_mantenimiento":450,"estado":"OPERATIVO"}
+,{"id_avion":2,"matricula":"CC-LAB","modelo":"Boeing 787-9","capacidad_pasajeros":250,"horas_vuelo_totales":4800,"ciclos_mantenimiento":1200,"estado":"OPERATIVO"}
+,{"id_avion":3,"matricula":"CC-LAC","modelo":"Airbus A321neo","capacidad_pasajeros":220,"horas_vuelo_totales":8500,"ciclos_mantenimiento":2100,"estado":"MANTENIMIENTO"}
+]}]}
