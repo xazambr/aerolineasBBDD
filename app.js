@@ -335,7 +335,6 @@ function renderAll() {
   renderOperacionesVuelos();
   renderTripulacionYFlota();
   renderAuditoria();
-  ejecutarBloqueAnonimoPLSQL();
 }
 
 function renderVuelosCards() {
