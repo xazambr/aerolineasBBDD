@@ -1,4 +1,4 @@
-const API_URL = 'https://aerolineasbbdd.onrender.com/';
+const API_URL = 'https://aerolineasbbdd.onrender.com';
 const SYSDATE_SIMULADO = new Date('2026-11-15T18:00:00');
 let backendConectado = false;
 
